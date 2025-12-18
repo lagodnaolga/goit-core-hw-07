@@ -94,7 +94,7 @@ class AddressBook(UserDict):
         for record in self.data.values():
             if record.birthday is None:
                 continue
-            birthday_date = record.birthday.datetime_object.date()
+            birthday_date = datetime.strptime(record.birthday.value, "%d.%m.%Y").date()
             
             birthday_this_year = birthday_date.replace(year=today.year)
 
@@ -106,7 +106,7 @@ class AddressBook(UserDict):
                 if birthday_this_year.weekday()>=5:
                     birthday_this_year=self.adjust_for_weekend(birthday_this_year)
         
-                upcoming_birthdays.append({"name": record.name.value, "birthday": birthday_this_year})
+                upcoming_birthdays.append({"name": record.name.value, "birthday": birthday_this_year.strftime("%d.%m.%Y")})
         return upcoming_birthdays
 
    
@@ -122,13 +122,14 @@ class Birthday(Field):
         try:
             datetime_object = datetime.strptime(value, "%d.%m.%Y")
             if datetime_object < datetime.now():
-                self.datetime_object = datetime_object
+                super().__init__(value)
             else:
                 raise ValueError("Invalid date.")
         except ValueError:
             raise ValueError("Invalid date format. Use DD.MM.YYYY")
-    def __str__(self):
-        return self.datetime_object.strftime("%d.%m.%Y")      
+
+    def __str__(self): 
+        return self.value  
         
 
 
@@ -154,7 +155,7 @@ book.add_record(jane_record)
 
 print (book)
 
-john_record.birthday = Birthday("15.12.1990")
+john_record.birthday = Birthday("21.12.1990")
 jane_record.birthday = Birthday("08.12.1985")
 
 birthdays_next_week = book.get_upcoming_birthdays()

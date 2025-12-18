@@ -6,7 +6,7 @@ def input_error(func):
         try:
             return func(*args, **kwargs)
         except ValueError:
-            return ValueError
+            return "Incorrect input."
         except KeyError:
             return "Contact not found."
         except IndexError:
@@ -14,7 +14,7 @@ def input_error(func):
     return inner
 
 
-
+@input_error 
 def parse_input(user_input):
     """
     Функція перетворює інформація від користувача (input) на список elements.
@@ -26,12 +26,14 @@ def parse_input(user_input):
     Повертає:
     cmd, arguments - відповідно команда та аргументи; перший та всі наступні елементи списку elements.
 
-    """    
-
-    elements = user_input.split()
-    cmd = elements[0].strip().lower()
-    arguments = elements[1:]
-    return cmd, arguments
+    """   
+    if len(user_input) >0:
+        elements = user_input.split()
+        cmd = elements[0].strip().lower()
+        arguments = elements[1:]
+        return cmd, arguments
+    else:
+        return "", []
 
 
 @input_error
@@ -39,7 +41,7 @@ def add_contact(arguments, contacts):
     """
     contacts - екземпляр класу AddressBook.
     
-    Функція спочатку new_record (екземпляр класу Record), а потім додає його в словник contacts.
+    Функція спочатку створює new_record (екземпляр класу Record), а потім додає його в словник contacts.
     У якості аргументів приймає arguments і contacts.
 
     Якщо передана неправильна команда, повертається "Error: please provide name and phone."
@@ -48,9 +50,13 @@ def add_contact(arguments, contacts):
     """
     name = arguments[0]
     phone = arguments[1]
-    new_record = address_book.Record(name)
-    new_record.add_phone(phone)
-    contacts.add_record(new_record)
+    record = contacts.find(name)
+    if record:
+        record.add_phone(phone)
+    else:
+        new_record = address_book.Record(name)
+        new_record.add_phone(phone)
+        contacts.add_record(new_record)
     return "Contact added."
 
 @input_error
@@ -190,14 +196,17 @@ def main():
         elif command == "all":
             print(show_all(contacts))
         
-        elif command == "add_birthday":
+        elif command == "add-birthday":
             print(add_birthday(arguments, contacts))
 
-        elif command == "show_birthday":
+        elif command == "show-birthday":
             print(show_birthday(arguments, contacts))
 
         elif command == "birthdays":
             print(birthdays(contacts))
+        
+        elif command == "":
+            print("Invalid command.")
 
         else:
             print("Invalid command.")
