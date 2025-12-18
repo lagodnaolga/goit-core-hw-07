@@ -134,29 +134,3 @@ class Birthday(Field):
 
 
         
-
-
-
-
-
-book = AddressBook()
-
-john_record = Record("John")
-john_record.add_phone("1234567890")
-john_record.add_phone("5555555555")
-john_record.edit_phone("5555555555", "5555555558")
-book.add_record(john_record)
-book.find("John")
-
-
-jane_record = Record("Jane")
-jane_record.add_phone("9876543210")
-book.add_record(jane_record)
-
-print (book)
-
-john_record.birthday = Birthday("21.12.1990")
-jane_record.birthday = Birthday("08.12.1985")
-
-birthdays_next_week = book.get_upcoming_birthdays()
-print(birthdays_next_week)
